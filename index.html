@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JARVIS 2.0</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Arial,sans-serif}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#12365a,#07111f 55%);color:#eaf7ff;min-height:100vh}
+main{max-width:720px;margin:auto;padding:22px}
+header{text-align:center;padding:20px 0 14px}
+.orb{width:76px;height:76px;margin:auto;border:2px solid #48c9ff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 24px #168ddc,inset 0 0 18px #168ddc;color:#72dcff;font-size:28px}
+h1{letter-spacing:5px;margin:14px 0 4px;color:#a8e8ff}
+.sub{color:#91aabd;font-size:12px;letter-spacing:2px}
+.panel{background:#0b1d30dd;border:1px solid #1e5878;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 30px #0005}
+.status{color:#6be2b2;font-size:13px}
+label{display:block;margin:12px 0 7px;color:#9fc9df;font-size:13px}
+input,select,button{width:100%;padding:13px;border-radius:11px;border:1px solid #286080;background:#071625;color:#eaf7ff;font:inherit}
+button{background:linear-gradient(100deg,#087cb5,#1454a0);border:0;font-weight:700;margin-top:10px}
+button.secondary{background:#102b43;border:1px solid #286080}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.response{white-space:pre-wrap;line-height:1.55;color:#d9f3ff;min-height:56px}
+small{color:#8eaabd;line-height:1.5;display:block;margin-top:12px}
+</style>
+</head>
+<body><main>
+<header><div class="orb">◈</div><h1>JARVIS</h1><div class="sub">PERSONAL BUSINESS ASSISTANT · 2.0</div></header>
+<section class="panel"><div class="status" id="status">● SYSTEM READY</div>
+<label for="lang">Voice language</label><select id="lang"><option value="en-IN">English (India)</option><option value="hi-IN">हिन्दी</option></select>
+<label for="command">Command</label><input id="command" placeholder="Tell JARVIS what you need…">
+<div class="grid"><button id="speak" class="secondary">🎙 Speak</button><button id="run">Run command</button></div>
+<small>If voice recognition is unavailable, type your command. Microphone permission may be requested by Chrome.</small></section>
+<section class="panel"><div class="sub">JARVIS RESPONSE</div><p class="response" id="response">Awaiting your command, sir.</p></section>
+<section class="panel"><div class="sub">QUICK COMMANDS</div>
+<button class="secondary quick" data-cmd="Create five Instagram captions for a local bakery">Create Instagram captions</button>
+<button class="secondary quick" data-cmd="Write a polite message offering content writing to a local shop">Write a customer message</button>
+<button class="secondary quick" data-cmd="Give me a checklist to find my first customer">First customer checklist</button>
+</section>
+</main>
+<script>
+const statusEl=document.getElementById('status'), commandEl=document.getElementById('command'), responseEl=document.getElementById('response'), langEl=document.getElementById('lang');
+function answer(q){let s=q.toLowerCase();if(s.includes('caption'))return 'Here are 5 starter captions:\\n1. Something fresh is waiting for you!\\n2. Made with care, shared with joy.\\n3. Your next favourite is right here.\\n4. A little treat can make the day brighter.\\n5. Visit us today and discover something special.\\n\\nEdit these to match the business before publishing.';
+if(s.includes('message')||s.includes('customer'))return 'Hello! I help small businesses create clear Instagram captions and promotional content. I would be happy to prepare a small sample for your page. If you are interested, we can discuss the details. Thank you!';
+if(s.includes('checklist'))return 'FIRST CUSTOMER CHECKLIST\\n1. Choose one nearby shop or small business.\\n2. Review its public social page.\\n3. Prepare 2 sample captions.\\n4. Ask a parent/guardian to review any business outreach and payment arrangements.\\n5. Send a polite introduction only with their approval.\\n6. Agree on the work and price clearly before starting.';
+return 'I can help draft captions, product descriptions, business profile text, and simple content plans. Try: “Create five Instagram captions for a bakery.”';}
+document.getElementById('run').onclick=()=>{let q=commandEl.value.trim();responseEl.textContent=q?answer(q):'Please type a command first.';};
+document.querySelectorAll('.quick').forEach(b=>b.onclick=()=>{commandEl.value=b.dataset.cmd;document.getElementById('run').click();});
+document.getElementById('speak').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.textContent='● VOICE INPUT NOT SUPPORTED — use Chrome or type a command.';return;}let r=new SR();r.lang=langEl.value;r.interimResults=false;r.maxAlternatives=1;statusEl.textContent='● LISTENING…';r.onresult=e=>{commandEl.value=e.results[0][0].transcript;statusEl.textContent='● VOICE CAPTURED';document.getElementById('run').click();};r.onerror=e=>{statusEl.textContent='● MICROPHONE: '+e.error+' — check Chrome permission.';};r.onend=()=>{if(statusEl.textContent==='● LISTENING…')statusEl.textContent='● SYSTEM READY';};r.start();};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script></body></html>
